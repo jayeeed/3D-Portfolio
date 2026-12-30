@@ -4,6 +4,17 @@ const nodemailer = require("nodemailer");
 
 const { sendThankYouEmail } = require("../models/emailModel");
 
+const escapeHtml = (text) =>
+  text.replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
+  );
+
+// Fills every {{key}} in one pass, so placeholders inside user input stay inert
+const fillTemplate = (template, values) =>
+  template.replace(/{{(\w+)}}/g, (_, key) => escapeHtml(values[key] ?? ""));
+
 async function sendEmail(req, res) {
   const { name, email, message } = req.body;
 
@@ -24,16 +35,12 @@ async function sendEmail(req, res) {
   const emailTemplate = fs.readFileSync(emailTemplatePath, "utf-8");
 
   // Replace placeholders in the HTML template with actual values
-  const formattedHtml = emailTemplate
-    .replace("{{name}}", name)
-    .replace("{{name}}", name)
-    .replace("{{email}}", email)
-    .replace("{{message}}", message)
-    .replace("{{message}}", message);
+  const formattedHtml = fillTemplate(emailTemplate, { name, email, message });
 
   // Email configuration
   const mailOptions = {
-    from: email,
+    from: process.env.GMAIL_USER,
+    replyTo: email,
     to: "jayedbinjahangir@gmail.com",
     subject: "Message For You!!",
     html: formattedHtml,
@@ -57,9 +64,9 @@ async function sendEmail(req, res) {
     );
 
     // Replace placeholders in the thank-you email template with actual values
-    const formattedThankYouHtml = thankYouEmailTemplate
-      .replace("{{name}}", name)
-      .replace("{{message}}", message);
+    const formattedThankYouHtml = fillTemplate(thankYouEmailTemplate, {
+      name,
+    });
 
     // Send thank-you email
     await sendThankYouEmail(email, formattedThankYouHtml);

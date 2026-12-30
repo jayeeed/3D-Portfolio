@@ -1,38 +1,20 @@
-/* eslint-disable no-unused-vars */
-import { useState, useEffect } from "react";
+import { lazy, Suspense } from "react";
 import { BrowserRouter } from "react-router-dom";
 
 import {
   About,
   Contact,
   Experience,
-  Feedbacks,
   Hero,
   Navbar,
   Sidebar,
-  Projects,
-  Blogs,
-  StarsCanvas,
   Footer,
   Chatbot,
 } from "./components";
 
+const StarsCanvas = lazy(() => import("./components/canvas/Stars"));
+
 const App = () => {
-  const [isSmallScreen, setIsSmallScreen] = useState(window.innerWidth <= 768);
-
-  useEffect(() => {
-    const handleResize = () => {
-      setIsSmallScreen(window.innerWidth <= 768);
-    };
-
-    window.addEventListener("resize", handleResize);
-
-    // Cleanup the event listener when the component unmounts
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
-  }, []);
-
   return (
     <BrowserRouter>
       <div className="relative z-0 bg-primary">
@@ -43,13 +25,14 @@ const App = () => {
         <Sidebar />
         <About />
         <Experience />
-        {/* {isSmallScreen ? null : <Tech />} */}
         {/* <Projects /> */}
         {/* <Blogs /> */}
         {/* <Feedbacks /> */}
         <div className="relative z-0">
           <Contact />
-          <StarsCanvas />
+          <Suspense fallback={null}>
+            <StarsCanvas />
+          </Suspense>
         </div>
         <Footer />
         <Chatbot />

@@ -71,12 +71,8 @@ const Navbar = () => {
               }}
             >
               <a
-                href={
-                  nav.title === "Resume"
-                    ? "https://drive.google.com/file/d/1m1DeXM-GTj7VeXpbAV8ZDKE_GG05c4j3/view?usp=sharing"
-                    : `#${nav.id}`
-                }
-                target={nav.title === "Resume" ? "_blank" : ""}
+                href={nav.url || `#${nav.id}`}
+                target={nav.url ? "_blank" : undefined}
                 rel="noopener noreferrer"
               >
                 {nav.title}
@@ -110,7 +106,13 @@ const Navbar = () => {
                     setActive(nav.title);
                   }}
                 >
-                  <a href={`#${nav.id}`}>{nav.title}</a>
+                  <a
+                    href={nav.url || `#${nav.id}`}
+                    target={nav.url ? "_blank" : undefined}
+                    rel="noopener noreferrer"
+                  >
+                    {nav.title}
+                  </a>
                 </li>
               ))}
             </ul>

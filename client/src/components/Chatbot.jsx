@@ -85,6 +85,8 @@ const Chatbot = () => {
         body: JSON.stringify({ query: message }),
       });
 
+      if (!response.ok) throw new Error(`Chat API returned ${response.status}`);
+
       const data = await response.json();
 
       setMessages([
@@ -98,6 +100,13 @@ const Chatbot = () => {
       setIsTyping(false);
     } catch (error) {
       console.error("Error processing message:", error);
+      setMessages([
+        ...newMessages,
+        {
+          message: "Sorry, I can't answer right now. Please try again later.",
+          sender: "Assistant",
+        },
+      ]);
       setIsTyping(false);
     }
   };

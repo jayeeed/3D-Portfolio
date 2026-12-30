@@ -45,14 +45,7 @@ export const navLinks = [
     id: "experience",
     title: "Experience",
   },
-  {
-    id: "projects",
-    title: "Projects",
-  },
-  {
-    id: "blogs",
-    title: "Blogs",
-  },
+  // Re-add "projects" and "blogs" here when those sections are enabled in App.jsx
   {
     id: "contact",
     title: "Contact",
@@ -60,6 +53,7 @@ export const navLinks = [
   {
     id: "resume",
     title: "Resume",
+    url: "https://drive.google.com/file/d/1m1DeXM-GTj7VeXpbAV8ZDKE_GG05c4j3/view?usp=sharing",
   },
 ];
 

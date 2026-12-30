@@ -2,9 +2,7 @@
         Designation: Software Engineer
 
         Contact: 
-        - Address: 683/10/B, North Kafrul, Dhaka, Bangladesh
-        - Phone: +8801756260844
-        - Email: jayedhinjahangir@gmail.com
+        - Email: jayedbinjahangir@gmail.com
 
         Web Links: 
         - GitHub: https://github.com/jayeeed

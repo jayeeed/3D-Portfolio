@@ -4,7 +4,9 @@ require("dotenv").config();
 async function getOllamaController(req, res) {
   try {
     // Forward the request to the provided endpoint
-    const response = await axios.post(process.env.CHAT_AP, req.body);
+    const response = await axios.post(process.env.CHAT_AP, {
+      query: req.body.query,
+    });
     // Send the response received from the endpoint back to the client
     res.json(response.data);
   } catch (error) {

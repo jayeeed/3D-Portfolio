@@ -8,6 +8,9 @@ require("dotenv").config();
 const app = express();
 const port = process.env.PORT;
 
+// Vercel sits in front as one proxy; needed for per-visitor rate limits
+app.set("trust proxy", 1);
+
 // middleware
 app.use(bodyParser.json());
 
@@ -15,7 +18,7 @@ app.use(bodyParser.json());
 app.use(
   cors({
     origin: [process.env.CLIENT],
-    method: ["GET", "POST", "DELETE", "PUT", "OPTIONS", "PATCH"],
+    methods: ["GET", "POST", "DELETE", "PUT", "OPTIONS", "PATCH"],
   })
 );
 

@@ -1,5 +1,3 @@
-import { EarthCanvas, BotCanvas, StarsCanvas } from "./canvas";
-
 import Hero from "./Hero";
 import Navbar from "./Navbar";
 import About from "./About";
@@ -23,8 +21,5 @@ export {
   Blogs,
   Contact,
   Footer,
-  EarthCanvas,
-  BotCanvas,
-  StarsCanvas,
   Chatbot,
 };

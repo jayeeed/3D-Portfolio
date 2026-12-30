@@ -111,6 +111,7 @@ const Contact = () => {
             <input
               type="text"
               name="name"
+              maxLength={80}
               value={form.name}
               onChange={handleChange}
               placeholder="Please write your name?"
@@ -133,6 +134,7 @@ const Contact = () => {
             <textarea
               rows={7}
               name="message"
+              maxLength={5000}
               value={form.message}
               onChange={handleChange}
               placeholder="Please write what you want to say?"

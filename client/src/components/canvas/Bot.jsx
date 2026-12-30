@@ -7,7 +7,7 @@ import { OrbitControls, Preload, useGLTF } from "@react-three/drei";
 import CanvasLoader from "../Loader";
 
 const Bot = ({ isMobile }) => {
-  const bot = useGLTF("./late/scene.gltf");
+  const bot = useGLTF("./late/scene.glb");
 
   return (
     <mesh>
