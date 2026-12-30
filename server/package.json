@@ -23,5 +23,8 @@
   "devDependencies": {
     "nodemon": "^3.0.3",
     "prettier": "^3.2.5"
+  },
+  "engines": {
+    "node": "22.x || 26.x"
   }
 }
