@@ -1,28 +1,22 @@
-/* eslint-disable no-undef */
 /** @type {import('tailwindcss').Config} */
-module.exports = {
+export default {
   content: ["./src/**/*.{js,jsx}"],
-  mode: "jit",
   theme: {
     extend: {
       colors: {
-        primary: "#050816",
-        secondary: "#aaa6c3",
-        tertiary: "#151030",
-        "black-100": "#100d25",
-        "black-200": "#090325",
-        "white-100": "#f3f3f3",
+        ink: "#0c0e1a",
+        panel: "#141728",
+        line: "#2a2f49",
+        edge: "#6a7196",
+        paper: "#eef0f8",
+        muted: "#aab0ca",
+        accent: "#ff8347",
+        ok: "#63d6a0",
+        fail: "#ff8585",
       },
-      boxShadow: {
-        card: "0px 35px 120px -15px #211e35",
-      },
-      screens: {
-        xs: "450px",
-      },
-      backgroundImage: {
-        "hero-pattern": "url('/src/assets/herobg.webp')",
+      fontFamily: {
+        sans: ["Archivo Variable", "Arial", "sans-serif"],
       },
     },
   },
-  plugins: [],
 };

@@ -1,184 +1,138 @@
-/* eslint-disable react-refresh/only-export-components */
+import { useState } from "react";
+import { person } from "../content";
 
-import { useRef, useState, lazy, Suspense } from "react";
-import { motion } from "framer-motion";
-import axios from "axios";
-import Snackbar from "@mui/material/Snackbar";
-import MuiAlert from "@mui/material/Alert";
-
-import { styles } from "../styles";
-import { SectionWrapper } from "../hoc";
-import { slideIn } from "../utils/motion";
-
-// Dynamically import
-const EarthCanvas = lazy(() => import("../components/canvas/Earth"));
+const API = import.meta.env.VITE_APP_API;
 
 const Contact = () => {
-  const formRef = useRef();
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    message: "",
-  });
+  const [status, setStatus] = useState("idle");
+  const [copied, setCopied] = useState(false);
 
-  const [sendLoading, setSendLoading] = useState(false);
-  const [snackbarOpen, setSnackbarOpen] = useState(false);
-  const [snackbarSeverity, setSnackbarSeverity] = useState("success");
-  const [snackbarMessage, setSnackbarMessage] = useState("");
-
-  const handleChange = (e) => {
-    const { target } = e;
-    const { name, value } = target;
-
-    setForm({
-      ...form,
-      [name]: value,
-    });
-  };
-
-  const handleSnackbarClose = (event, reason) => {
-    if (reason === "clickaway") {
-      return;
-    }
-
-    setSnackbarOpen(false);
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    // Form validation
-    if (!form.name || !form.email || !form.message) {
-      handleSnackbar("error", "Please fill in all required fields.");
-      return;
-    }
-
-    // Email address validation
-    const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email);
-    if (!isValidEmail) {
-      handleSnackbar("error", "Please enter a valid email address.");
-      return;
-    }
-
-    setSendLoading(true);
-
+  const copy = async () => {
     try {
-      // Make a POST request to your Node.js server
-      await axios.post(import.meta.env.VITE_APP_API + "/email", form);
+      await navigator.clipboard.writeText(person.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      location.href = `mailto:${person.email}`;
+    }
+  };
 
-      handleSnackbar(
-        "success",
-        "Thank you. I will get back to you as soon as possible."
+  const submit = async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const data = Object.fromEntries(new FormData(form));
+
+    // Without a mail server, hand the message to the visitor's own mail app
+    if (!API) {
+      const subject = encodeURIComponent(`Message from ${data.name}`);
+      const body = encodeURIComponent(
+        `${data.message}\n\n${data.name}\n${data.email}`
       );
+      location.href = `mailto:${person.email}?subject=${subject}&body=${body}`;
+      setStatus("handoff");
+      return;
+    }
 
-      setForm({
-        name: "",
-        email: "",
-        message: "",
+    setStatus("sending");
+    try {
+      const res = await fetch(`${API}/email`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
       });
+      if (!res.ok) throw new Error(`Email API returned ${res.status}`);
+      form.reset();
+      setStatus("sent");
     } catch (error) {
       console.error(error);
-      handleSnackbar("error", "Ahh, something went wrong. Please try again.");
-    } finally {
-      setSendLoading(false);
+      setStatus("failed");
     }
-  };
-
-  const handleSnackbar = (severity, message) => {
-    setSnackbarSeverity(severity);
-    setSnackbarMessage(message);
-    setSnackbarOpen(true);
   };
 
   return (
-    <div
-      className={`xl:mt-12 flex xl:flex-row flex-col-reverse gap-10 overflow-hidden`}
-    >
-      <motion.div
-        variants={slideIn("left", "tween", 0.2, 1)}
-        className="flex-[0.75] bg-black-100 p-10 rounded-2xl"
-      >
-        <p className={styles.sectionSubText}>Get in touch</p>
-        <h3 className={styles.sectionHeadText}>Contact.</h3>
+    <section id="contact" className="border-t border-line bg-panel">
+      <div className="wrap grid gap-12 py-16 sm:py-20 lg:grid-cols-2">
+        <div>
+          <h2 className="display text-3xl sm:text-4xl">
+            Tell me what you are building
+          </h2>
+          <p className="mt-4 max-w-md text-muted">
+            A role, a project or a question about my work: email is the fastest
+            way to reach me.
+          </p>
+          <p className="mt-8">
+            <a
+              href={`mailto:${person.email}`}
+              className="link break-all text-lg sm:text-xl"
+            >
+              {person.email}
+            </a>
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <button type="button" className="btn btn-quiet" onClick={copy}>
+              <span aria-live="polite">
+                {copied ? "Email copied" : "Copy email"}
+              </span>
+            </button>
+            <a href={person.linkedin} className="btn btn-quiet">
+              LinkedIn
+            </a>
+          </div>
+        </div>
 
-        <form
-          ref={formRef}
-          onSubmit={handleSubmit}
-          className="mt-12 flex flex-col gap-8"
-        >
-          <label className="flex flex-col">
-            <span className="text-white font-medium mb-4">Your Name</span>
+        <form onSubmit={submit} className="space-y-5">
+          <label className="block">
+            Your name
             <input
-              type="text"
               name="name"
+              required
               maxLength={80}
-              value={form.name}
-              onChange={handleChange}
-              placeholder="Please write your name?"
-              className="bg-tertiary py-4 px-6 placeholder:text-secondary text-white rounded-lg outline-none border-none font-medium"
+              autoComplete="name"
+              className="field mt-2"
             />
           </label>
-          <label className="flex flex-col">
-            <span className="text-white font-medium mb-4">Your email</span>
+          <label className="block">
+            Your email
             <input
-              type="email"
               name="email"
-              value={form.email}
-              onChange={handleChange}
-              placeholder="Please write your email address?"
-              className="bg-tertiary py-4 px-6 placeholder:text-secondary text-white rounded-lg outline-none border-none font-medium"
+              type="email"
+              required
+              maxLength={254}
+              autoComplete="email"
+              className="field mt-2"
             />
           </label>
-          <label className="flex flex-col">
-            <span className="text-white font-medium mb-4">Your Message</span>
+          <label className="block">
+            Message
             <textarea
-              rows={7}
               name="message"
+              required
+              rows={5}
               maxLength={5000}
-              value={form.message}
-              onChange={handleChange}
-              placeholder="Please write what you want to say?"
-              className="bg-tertiary py-4 px-6 placeholder:text-secondary text-white rounded-lg outline-none border-none font-medium"
+              className="field mt-2"
             />
           </label>
-
           <button
             type="submit"
-            className="bg-tertiary py-3 px-8 rounded-xl outline-none w-fit text-white font-bold shadow-md shadow-primary"
-            disabled={sendLoading}
+            className="btn btn-solid"
+            disabled={status === "sending"}
           >
-            {sendLoading ? "Sending..." : "Send"}
+            {status === "sending" ? "Sending" : "Send message"}
           </button>
+          <p role="status" className="min-h-[1.75rem]">
+            {status === "sent" && "Message sent. I will reply by email."}
+            {status === "handoff" &&
+              "Your mail app should now be open with this message. If it is not, write to the address on this page."}
+            {status === "failed" && (
+              <span className="text-fail">
+                The message was not sent. Please email {person.email} instead.
+              </span>
+            )}
+          </p>
         </form>
-
-        {/* Snackbar for form submission alert */}
-        <Snackbar
-          className="ml-36 mb-4"
-          open={snackbarOpen}
-          autoHideDuration={3000}
-          onClose={handleSnackbarClose}
-        >
-          <MuiAlert
-            elevation={6}
-            variant="filled"
-            onClose={handleSnackbarClose}
-            severity={snackbarSeverity}
-          >
-            {snackbarMessage}
-          </MuiAlert>
-        </Snackbar>
-      </motion.div>
-
-      <motion.div
-        variants={slideIn("right", "tween", 0.2, 1)}
-        className="xl:flex-1 xl:h-auto md:h-[550px] h-[350px]"
-      >
-        <Suspense fallback={null}>
-          <EarthCanvas />
-        </Suspense>
-      </motion.div>
-    </div>
+      </div>
+    </section>
   );
 };
 
-export default SectionWrapper(Contact, "contact");
+export default Contact;

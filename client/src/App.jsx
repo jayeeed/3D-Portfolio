@@ -1,44 +1,26 @@
-import { lazy, Suspense } from "react";
-import { BrowserRouter } from "react-router-dom";
+import Contact from "./components/Contact";
+import Experience from "./components/Experience";
+import Fit from "./components/Fit";
+import Footer from "./components/Footer";
+import Header from "./components/Header";
+import Hero from "./components/Hero";
+import Work from "./components/Work";
 
-import {
-  About,
-  Contact,
-  Experience,
-  Hero,
-  Navbar,
-  Sidebar,
-  Footer,
-  Chatbot,
-} from "./components";
-
-const StarsCanvas = lazy(() => import("./components/canvas/Stars"));
-
-const App = () => {
-  return (
-    <BrowserRouter>
-      <div className="relative z-0 bg-primary">
-        <div className="bg-hero-pattern bg-cover bg-no-repeat bg-center">
-          <Navbar />
-          <Hero />
-        </div>
-        <Sidebar />
-        <About />
-        <Experience />
-        {/* <Projects /> */}
-        {/* <Blogs /> */}
-        {/* <Feedbacks /> */}
-        <div className="relative z-0">
-          <Contact />
-          <Suspense fallback={null}>
-            <StarsCanvas />
-          </Suspense>
-        </div>
-        <Footer />
-        <Chatbot />
-      </div>
-    </BrowserRouter>
-  );
-};
+const App = () => (
+  <>
+    <a href="#main" className="skip">
+      Skip to content
+    </a>
+    <Header />
+    <main id="main">
+      <Hero />
+      <Fit />
+      <Work />
+      <Experience />
+      <Contact />
+    </main>
+    <Footer />
+  </>
+);
 
 export default App;

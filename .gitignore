@@ -1,2 +1,5 @@
 .vscode/settings.json
 server/src/models/newChat.js
+
+# Working copies of the resume; the published one is in client/public/
+/*.pdf
